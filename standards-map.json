@@ -105,10 +105,12 @@
     {
       "canonical": "agents/hooks/remind-changelog.mjs",
       "local": ".claude/hooks/remind-changelog.mjs"
-    },
+    }
+  ],
+  "unmanaged": [
     {
-      "canonical": "github/dependabot-npm.yml",
-      "local": ".github/dependabot.yml"
+      "local": ".github/dependabot.yml",
+      "reason": "qrcode だけを更新から外すため（2026-11-29）。qrcode 1.5.2 以降は build/qrcode.js（ブラウザ用の 1 本）を同梱しなくなり、scripts/sync-vendor.mjs がそれを写しているので npm run build が止まる。正本 github/dependabot-npm.yml との違いは、ignore の qrcode の 1 行だけ。正本を直したら、ここにも手で写すこと"
     }
   ]
 }

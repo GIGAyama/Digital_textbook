@@ -1,7 +1,11 @@
-# ⚠️ 配布物です。正本は GIGAyama.github.io/standards/github/dependabot-npm.yml。
-#    ここを直しても次の配布で戻り、ほかのリポジトリにも届きません。
-#    このリポジトリだけ変えたいときは、standards-map.json の unmanaged に
-#    理由つきで宣言してから書き替えてください。
+# ⚠️ このリポジトリでは unmanaged として宣言してある（standards-map.json、2026-11-29）。
+#    もとは正本 GIGAyama.github.io/standards/github/dependabot-npm.yml の写しで、
+#    違いは下の ignore の qrcode の 1 行だけ。正本を直したら、ここにも手で写すこと。
+#
+#    qrcode を外している理由: qrcode 1.5.2 以降は build/qrcode.js（ブラウザ用の 1 本）を
+#    同梱しなくなった。scripts/sync-vendor.mjs がそれを写しているので、上げると
+#    npm run build が止まる。上げるときは、sync-vendor.mjs を新しい包みの形に
+#    合わせてから、この 1 行を消す。
 #
 # 依存の更新を「たまらない形」で受け取るための設定（npm と GitHub Actions）。
 #
@@ -31,6 +35,8 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # 上の見出しの理由で、qrcode だけは版を上げない
+      - dependency-name: "qrcode"
     groups:
       npm-minor-patch:
         patterns: ["*"]
