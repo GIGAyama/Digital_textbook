@@ -10,6 +10,7 @@
  */
 import { useState, useEffect } from 'react';
 import { VENDOR, effectiveDpr } from '../constants.js';
+import { keepVendorForOffline } from '../lib/vendorCache.js';
 
 export const useExternalScripts = () => {
   const [status, setStatus] = useState({ loaded: false, error: null });
@@ -80,6 +81,9 @@ export const useExternalScripts = () => {
 
         if (cancelled) return;
         setStatus({ loaded: true, error: null });
+
+        // 次にネットなしで開いても起動できるように、いま読んだものを控えに入れる
+        keepVendorForOffline([...document.querySelectorAll('script[data-vendor]')].map((script) => script.src));
       } catch (error) {
         if (cancelled) return;
         console.error("ライブラリ読み込みエラー:", error);

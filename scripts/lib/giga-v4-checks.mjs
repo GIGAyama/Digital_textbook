@@ -228,6 +228,19 @@ export function runGigaV4Checks(rootDir, config) {
         issues.push(issue('error', 'PWA_OFFLINE', 'offline.html が無い（圏外で「壊れた」と思わせてしまう）。'));
     }
 
+    // ライブラリを先読みから外している（globIgnores の vendor/**）ときは、初めて開いた回に
+    // 読んだものを、画面の側で控えに入れる必要がある。その回は Service Worker が動きだす前に
+    // 読み終わるので、抜けると「1 回開いただけの端末」がネットなしで起動しない。
+    // 2 回目からは起動するので、手元で試しても気づけない（2027-01-01 まで実際にそうだった）。
+    if (!skip('PWA_VENDOR_OFFLINE')) {
+        const loader = 'src/hooks/useExternalScripts.js';
+        if (/globIgnores:[^\]]*vendor\/\*\*/.test(read(rootDir, 'vite.config.js') || '')
+            && !/^\s*keepVendorForOffline\(/m.test(read(rootDir, loader) || '')) {
+            issues.push(issue('error', 'PWA_VENDOR_OFFLINE',
+                '起動に要るライブラリを控えに入れていない。1 回開いただけの端末が、ネットなしで起動しない。', loader));
+        }
+    }
+
     // Service Worker が localStorage に触れると学習データを壊しうる。
     // caches.keys() の全削除は同一オリジンの他アプリをオフラインで起動不能にする。
     if (!skip('SW_UNSAFE')) {

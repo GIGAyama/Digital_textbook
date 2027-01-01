@@ -211,6 +211,7 @@ src/data/stamps.js            スタンプの分類と定義（167種）
 src/data/sealStamps.jsx       朱印風スタンプの描画（はなまる・よくできました など）
 src/hooks/useExternalScripts.js  public/vendor/ のライブラリ読み込み（再試行つき）
 src/lib/fabricHelpers.js      fabric.js まわりの道具（保存形式・ツールモード・算数の図形）
+src/lib/vendorCache.js        初めて開いた回に読んだライブラリを、圏外用に控える
 src/index.css                 Part I 準拠の共通スタイル（safe-area / fluid type /
                               提示モード / 印刷 / reduced-motion）
 public/vendor/                自己ホストする外部ライブラリ（git 管理外・自動生成）
@@ -371,7 +372,7 @@ Google ドライブ連携で要求するのは `https://www.googleapis.com/auth/
     独自ドメイン（`digital-textbook.giga-school.com`）ではアプリがオリジンの直下で配信されるため、リポジトリ名の絶対パス（旧 `/Digital_textbook/`）のままだと資産が 404 になり、`scope` がページの URL を含まなくなって PWA としてインストールできません。
     **このリポジトリをコピーして新しいアプリを作るときは、`vite.config.js` の `BASE` を最初に書き換えてください。**
 *   Service Worker は Workbox（`vite-plugin-pwa`）が生成します。`localStorage` には一切触れません。キャッシュの掃除も Workbox が自分の管理下のものだけを対象にするため、同一オリジンの他アプリを壊しません。
-*   `public/vendor/`（約 2MB）は先読みキャッシュから除外し、実際に使う時点で取得して以後キャッシュします。ここを先読みに入れると、40 人が同時に開く校内 Wi-Fi で初回表示が止まります。
+*   `public/vendor/`（約 2MB）は先読みキャッシュから除外し、実際に使う時点で取得して以後キャッシュします。初めて開いた回は Service Worker が動きだす前に読み終わるので、画面の側（`src/lib/vendorCache.js`）が同じキャッシュに入れます（これが抜けると、1 回開いただけの端末が圏外で起動しません）。ここを先読みに入れると、40 人が同時に開く校内 Wi-Fi で初回表示が止まります。
 *   更新は `registerType: 'prompt'` です。新しい版が用意できると「あたらしい バージョンが あります」の帯が出て、押してもらってから切り替えます。書き込みの途中で黙ってリロードされるのを避けるためです。
 *   `offline.html` を同梱しています。圏外でも「壊れた」と思わせない案内を、アプリと同じ配色・フォントで表示します。
 *   iOS Safari には `beforeinstallprompt` がありません。「共有 → ホーム画面に追加」の手順は MANUAL.md に記載しています。

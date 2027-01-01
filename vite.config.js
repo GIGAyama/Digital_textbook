@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { VENDOR_CACHE } from './src/lib/vendorCache.js'
 
 // 独自ドメインに移り、アプリは digital-textbook.giga-school.com の直下で配信される。
 // 以前は gigayama.github.io を多数のアプリで共有しており、取り違えを防ぐために
@@ -76,6 +77,8 @@ export default defineConfig({
                 // 初回アクセスで2MBを一気に取りに行き、40人が同時に開く
                 // 校内Wi-Fiでは表示が止まる。実際に使う時点で取りに行き、
                 // 一度取れたら以降はキャッシュから出す（下の runtimeCaching）。
+                // 初めて開いた回だけは Service Worker が動きだす前に読み終わるので、
+                // 画面の側が同じキャッシュに入れる（src/lib/vendorCache.js）。
                 globIgnores: ['vendor/**'],
                 // 圏外で画面遷移したときはキャッシュ済みのアプリ本体を返す。
                 navigateFallback: BASE + 'index.html',
@@ -87,12 +90,12 @@ export default defineConfig({
                     {
                         // 自分のサイトの vendor/。一度読めたらずっと使い回す。
                         // バージョンを上げるとファイル内容が変わるので、
-                        // キャッシュ名も上げること。
+                        // キャッシュ名（src/lib/vendorCache.js）も上げること。
                         urlPattern: ({ url }) =>
                             url.origin === self.location.origin && url.pathname.includes('/vendor/'),
                         handler: 'CacheFirst',
                         options: {
-                            cacheName: 'digital-textbook-vendor-v1',
+                            cacheName: VENDOR_CACHE,
                             expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
                             cacheableResponse: { statuses: [0, 200] },
                         },
